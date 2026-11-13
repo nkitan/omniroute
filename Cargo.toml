@@ -1,0 +1,62 @@
+[package]
+name = "omniroute"
+version = "0.1.0"
+edition = "2024"
+description = "High-performance self-hosted static IP egress, CGNAT tunnel, and P2P mesh platform"
+license = "MIT OR Apache-2.0"
+
+[workspace]
+resolver = "2"
+members = [
+    ".",
+    "crates/omni-core",
+    "crates/omni-egress",
+    "crates/omni-proxy",
+    "crates/omni-tunnel",
+    "crates/omni-p2p",
+    "crates/omni-edge-server",
+    "crates/omni-client",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+[workspace.dependencies]
+async-trait = "0.1"
+base64 = "0.22"
+blake3 = "1.5"
+bytes = "1.7"
+ciborium = "0.2"
+clap = { version = "4.5", features = ["derive"] }
+dashmap = "6.1"
+data-encoding = "2.6"
+hickory-resolver = "0.24"
+notify = "6.1"
+quinn = "0.11"
+rcgen = "0.13"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+serde = { version = "1.0", features = ["derive"] }
+socket2 = { version = "0.5", features = ["all"] }
+snow = "0.9"
+subtle = "2.6"
+thiserror = "2.0"
+tokio = { version = "1.40", features = ["full"] }
+toml = "0.8"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+omni-core = { path = "crates/omni-core" }
+omni-egress = { path = "crates/omni-egress" }
+omni-proxy = { path = "crates/omni-proxy" }
+omni-tunnel = { path = "crates/omni-tunnel" }
+omni-p2p = { path = "crates/omni-p2p" }
+
+[dependencies]
+omni-core.workspace = true
+omni-egress.workspace = true
+omni-proxy.workspace = true
+omni-tunnel.workspace = true
+omni-p2p.workspace = true
+tokio.workspace = true

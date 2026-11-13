@@ -1,0 +1,31 @@
+# OmniRoute Edge Gateway Configuration (edge.toml)
+http_proxy_listen = "0.0.0.0:8080"
+socks5_listen = "0.0.0.0:1080"
+tunnel_quic_listen = "0.0.0.0:51820"
+tunnel_noise_listen = "0.0.0.0:8443"
+stun_udp_listen = "0.0.0.0:3478"
+relay_listen = "0.0.0.0:9443"
+
+# Your VPS provider's routed static /64 IPv6 subnet
+ipv6_subnet_64 = "2a01:4f8:c010:a1b2::/64"
+
+# Optional fallback static IPv4 on the VPS interface
+default_ipv4 = "203.0.113.10"
+
+# Master secret used for keyed BLAKE3 MACs and deterministic /128 IPv6 synthesis
+server_secret_hex = "change-me-to-a-high-entropy-server-secret-2026"
+allow_loopback_targets = false
+
+[[tenants]]
+tenant_id = "zerodha-bot"
+secret_token = "replace-with-strong-token-1"
+allowed_domains = ["*.zerodha.com", "api.kite.trade", "api.dhan.co"]
+allow_any_domain = false
+rate_limit_rps = 250
+
+[[tenants]]
+tenant_id = "homelab-node"
+secret_token = "replace-with-strong-token-2"
+allowed_domains = ["*"]
+allow_any_domain = true
+rate_limit_rps = 2000

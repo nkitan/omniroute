@@ -1,0 +1,19 @@
+[package]
+name = "omni-tunnel"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+async-trait.workspace = true
+blake3.workspace = true
+bytes.workspace = true
+dashmap.workspace = true
+omni-core.workspace = true
+omni-proxy.workspace = true
+quinn.workspace = true
+rcgen.workspace = true
+rustls.workspace = true
+snow.workspace = true
+tokio.workspace = true
+tracing.workspace = true

@@ -1,0 +1,21 @@
+[package]
+name = "omni-p2p"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+tailcat-sidecar = []
+
+[dependencies]
+async-trait.workspace = true
+bytes.workspace = true
+ciborium.workspace = true
+dashmap.workspace = true
+data-encoding.workspace = true
+omni-core.workspace = true
+omni-tunnel.workspace = true
+snow.workspace = true
+tokio.workspace = true
+tracing.workspace = true

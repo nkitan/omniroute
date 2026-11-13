@@ -1,0 +1,15 @@
+[package]
+name = "omni-egress"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+async-trait.workspace = true
+blake3.workspace = true
+dashmap.workspace = true
+hickory-resolver.workspace = true
+omni-core.workspace = true
+socket2.workspace = true
+tokio.workspace = true
+tracing.workspace = true

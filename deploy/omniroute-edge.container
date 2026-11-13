@@ -1,0 +1,26 @@
+[Unit]
+Description=OmniRoute High-Throughput Static IP Egress & Mesh Edge Server
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+Image=ghcr.io/omniroute/omniroute-edge:latest
+Network=host
+User=65534:65534
+ReadOnly=true
+NoNewPrivileges=true
+AddCapability=CAP_NET_RAW CAP_NET_ADMIN CAP_NET_BIND_SERVICE
+Volume=/etc/omniroute/edge.toml:/etc/omniroute/edge.toml:ro,Z
+Exec=--config /etc/omniroute/edge.toml
+
+[Service]
+Restart=always
+RestartSec=3s
+NoNewPrivileges=true
+ProtectSystem=strict
+PrivateTmp=true
+AmbientCapabilities=CAP_NET_RAW CAP_NET_ADMIN CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_RAW CAP_NET_ADMIN CAP_NET_BIND_SERVICE
+
+[Install]
+WantedBy=multi-user.target default.target

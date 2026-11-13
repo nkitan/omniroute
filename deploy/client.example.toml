@@ -1,0 +1,18 @@
+# OmniRoute Client Daemon Configuration (client.toml)
+edge_quic_addr = "203.0.113.10:51820"
+edge_noise_addr = "203.0.113.10:8443"
+edge_stun_addr = "203.0.113.10:3478"
+edge_relay_addr = "203.0.113.10:9443"
+
+# Local unprivileged proxy listeners on the client machine
+local_http_proxy = "127.0.0.1:8080"
+local_socks5_proxy = "127.0.0.1:1080"
+
+tenant_id = "homelab-node"
+secret_token = "replace-with-strong-token-2"
+prefer_noise_tcp = false
+
+# Optional CGNAT Reverse Port Forwards (Rathole-style)
+[[port_forwards]]
+remote_port = 9000
+local_addr = "127.0.0.1:9000"

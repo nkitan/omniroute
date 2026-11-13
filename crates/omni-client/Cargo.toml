@@ -1,0 +1,19 @@
+[package]
+name = "omni-client"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "omniroute-client"
+path = "src/main.rs"
+
+[dependencies]
+clap.workspace = true
+omni-core.workspace = true
+omni-p2p.workspace = true
+omni-proxy.workspace = true
+omni-tunnel.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true

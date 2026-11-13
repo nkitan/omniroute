@@ -1,0 +1,13 @@
+[package]
+name = "omni-proxy"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+async-trait.workspace = true
+bytes.workspace = true
+dashmap.workspace = true
+omni-core.workspace = true
+tokio.workspace = true
+tracing.workspace = true
