@@ -1,16 +1,14 @@
 #![forbid(unsafe_code)]
 
-use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
-use std::sync::Arc;
-use std::time::Duration;
 use async_trait::async_trait;
 use dashmap::DashSet;
 use hickory_resolver::TokioAsyncResolver;
 use hickory_resolver::config::{ResolverConfig, ResolverOpts};
-use omni_core::{
-    AsyncStream, DialError, EgressDialer, TenantContext, synthesize_ipv6_128,
-};
+use omni_core::{AsyncStream, DialError, EgressDialer, TenantContext, synthesize_ipv6_128};
 use socket2::{Domain, Protocol, Socket, TcpKeepalive, Type};
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
+use std::sync::Arc;
+use std::time::Duration;
 use tokio::net::TcpSocket;
 
 /// Computes a deterministic static `/128` IPv6 address from a `/64` prefix,
@@ -77,10 +75,8 @@ pub struct StaticEgressDialer {
 
 impl StaticEgressDialer {
     pub fn new(prefer_ipv6: bool) -> Self {
-        let resolver = TokioAsyncResolver::tokio(
-            ResolverConfig::default(),
-            ResolverOpts::default(),
-        );
+        let resolver =
+            TokioAsyncResolver::tokio(ResolverConfig::default(), ResolverOpts::default());
         Self {
             resolver: Arc::new(resolver),
             registered_mesh_peers: Arc::new(DashSet::new()),
@@ -109,9 +105,7 @@ impl StaticEgressDialer {
     }
 
     async fn resolve_target_ips(&self, target_host: &str) -> Result<Vec<IpAddr>, DialError> {
-        let clean_host = target_host
-            .trim_start_matches('[')
-            .trim_end_matches(']');
+        let clean_host = target_host.trim_start_matches('[').trim_end_matches(']');
         if let Ok(ip) = clean_host.parse::<IpAddr>() {
             return Ok(vec![ip]);
         }
@@ -272,9 +266,13 @@ mod tests {
         assert!(!is_ssrf_prohibited_ip("100.128.0.1".parse().unwrap()));
 
         assert!(is_ssrf_prohibited_ip("::ffff:127.0.0.1".parse().unwrap()));
-        assert!(is_ssrf_prohibited_ip("::ffff:169.254.169.254".parse().unwrap()));
+        assert!(is_ssrf_prohibited_ip(
+            "::ffff:169.254.169.254".parse().unwrap()
+        ));
 
         assert!(!is_ssrf_prohibited_ip("1.1.1.1".parse().unwrap()));
-        assert!(!is_ssrf_prohibited_ip("2606:4700:4700::1111".parse().unwrap()));
+        assert!(!is_ssrf_prohibited_ip(
+            "2606:4700:4700::1111".parse().unwrap()
+        ));
     }
 }

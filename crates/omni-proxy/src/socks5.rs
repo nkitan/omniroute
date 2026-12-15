@@ -1,6 +1,6 @@
+use omni_core::{AsyncStream, Authenticator, EgressDialer};
 use std::net::{Ipv4Addr, Ipv6Addr};
 use std::sync::Arc;
-use omni_core::{AsyncStream, Authenticator, EgressDialer};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
 use crate::http_connect::inspect_and_splice;
@@ -55,7 +55,10 @@ pub async fn handle_socks5_client(
     };
 
     let token_str = format!("{tenant_id}:{passwd}");
-    let tenant = match authenticator.authenticate_with_slot(&token_str, ip_slot).await {
+    let tenant = match authenticator
+        .authenticate_with_slot(&token_str, ip_slot)
+        .await
+    {
         Ok(t) => {
             client_stream.write_all(&[0x01, 0x00]).await?;
             t

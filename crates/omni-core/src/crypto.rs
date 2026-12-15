@@ -1,7 +1,7 @@
-use std::net::{Ipv4Addr, Ipv6Addr};
 use async_trait::async_trait;
 use base64::Engine as _;
 use dashmap::DashMap;
+use std::net::{Ipv4Addr, Ipv6Addr};
 use subtle::ConstantTimeEq;
 
 use crate::error::AuthError;

@@ -111,7 +111,8 @@ pub fn inspect_tls_client_hello_sni(buf: &[u8]) -> SniInspection {
                     return SniInspection::MalformedTls;
                 }
                 if name_type == 0x00 {
-                    if let Ok(hostname) = std::str::from_utf8(&ext_data[list_pos..list_pos + name_len])
+                    if let Ok(hostname) =
+                        std::str::from_utf8(&ext_data[list_pos..list_pos + name_len])
                     {
                         return SniInspection::ClientHelloSni(hostname.to_ascii_lowercase());
                     } else {

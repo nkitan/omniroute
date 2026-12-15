@@ -12,8 +12,8 @@ pub use stun::{
 
 #[cfg(feature = "tailcat-sidecar")]
 pub mod tailcat_sidecar {
-    use std::process::{Child, Command, Stdio};
     use omni_core::TransportError;
+    use std::process::{Child, Command, Stdio};
 
     pub fn spawn_tailcat_sidecar(args: &[&str]) -> Result<Child, TransportError> {
         Command::new("tailcat")

@@ -1,6 +1,6 @@
+use serde::{Deserialize, Serialize};
 use std::net::{Ipv4Addr, Ipv6Addr, SocketAddr};
 use std::path::Path;
-use serde::{Deserialize, Serialize};
 
 use crate::error::ConfigError;
 

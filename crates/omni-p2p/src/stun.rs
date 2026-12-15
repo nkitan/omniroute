@@ -1,6 +1,6 @@
+use omni_core::TransportError;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 use std::time::Duration;
-use omni_core::TransportError;
 use tokio::net::UdpSocket;
 
 pub const STUN_MAGIC_COOKIE: u32 = 0x2112_A442;
@@ -162,7 +162,9 @@ pub async fn discover_reflexive_addr(
     local_sock: &UdpSocket,
     stun_server: SocketAddr,
 ) -> Result<SocketAddr, TransportError> {
-    let tx_id = [0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xaa, 0xbb, 0xcc];
+    let tx_id = [
+        0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xaa, 0xbb, 0xcc,
+    ];
     let req = build_stun_binding_request(&tx_id);
     local_sock.send_to(&req, stun_server).await?;
 

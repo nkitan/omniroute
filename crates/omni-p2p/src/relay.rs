@@ -1,12 +1,12 @@
-use std::net::SocketAddr;
-use std::sync::Arc;
-use std::time::Duration;
 use async_trait::async_trait;
 use dashmap::DashMap;
 use omni_core::{AsyncStream, OmnicatToken, PeerTransport, StreamAccept, TransportError};
 use omni_tunnel::{
     NoiseKeyset, client_noise_handshake, generate_noise_keypair, server_noise_handshake,
 };
+use std::net::SocketAddr;
+use std::sync::Arc;
+use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream, UdpSocket};
 use tokio::sync::mpsc;
@@ -104,9 +104,11 @@ pub async fn attempt_udp_hole_punch(
         for cand in candidates {
             let _ = local_udp.send_to(probe, cand).await;
         }
-        if let Ok(Ok((n, from))) =
-            tokio::time::timeout(Duration::from_millis(100), local_udp.recv_from(&mut recv_buf))
-                .await
+        if let Ok(Ok((n, from))) = tokio::time::timeout(
+            Duration::from_millis(100),
+            local_udp.recv_from(&mut recv_buf),
+        )
+        .await
             && &recv_buf[..n] == probe
         {
             let _ = local_udp.send_to(probe, from).await;

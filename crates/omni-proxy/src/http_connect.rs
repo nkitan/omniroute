@@ -1,7 +1,7 @@
+use omni_core::{AsyncStream, Authenticator, DialError, EgressDialer, TenantContext};
 use std::net::IpAddr;
 use std::sync::Arc;
 use std::time::Duration;
-use omni_core::{AsyncStream, Authenticator, DialError, EgressDialer, TenantContext};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
 use crate::metrics::{ProxyMetrics, TenantRateLimiter};
@@ -190,7 +190,10 @@ pub async fn handle_http_connect_client(
         }
     };
 
-    let tenant = match authenticator.authenticate_with_slot(&token_str, ip_slot).await {
+    let tenant = match authenticator
+        .authenticate_with_slot(&token_str, ip_slot)
+        .await
+    {
         Ok(t) => t,
         Err(_) => {
             metrics.inc_auth_failure();

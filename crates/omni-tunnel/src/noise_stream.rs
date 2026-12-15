@@ -1,10 +1,10 @@
+use bytes::{Buf, BytesMut};
+use omni_core::{AsyncStream, TransportError};
+use snow::{Builder, TransportState};
 use std::io;
 use std::pin::Pin;
 use std::sync::Mutex;
 use std::task::{Context, Poll};
-use bytes::{Buf, BytesMut};
-use omni_core::{AsyncStream, TransportError};
-use snow::{Builder, TransportState};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, ReadBuf};
 
 pub const NOISE_PATTERN: &str = "Noise_IKpsk2_25519_ChaChaPoly_BLAKE2s";

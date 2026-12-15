@@ -1,13 +1,13 @@
-use std::io;
-use std::net::SocketAddr;
-use std::pin::Pin;
-use std::sync::Arc;
-use std::task::{Context, Poll};
 use async_trait::async_trait;
 use omni_core::{
     AsyncStream, Authenticator, DialError, EgressDialer, PortForwardRule, TenantContext,
     TransportError,
 };
+use std::io;
+use std::net::SocketAddr;
+use std::pin::Pin;
+use std::sync::Arc;
+use std::task::{Context, Poll};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, ReadBuf};
 use tokio::net::{TcpListener, TcpStream};
 
@@ -56,8 +56,7 @@ pub fn build_quinn_server_config() -> Result<quinn::ServerConfig, TransportError
     let cert = rcgen::generate_simple_self_signed(vec!["omniroute.internal".to_string()])
         .map_err(|e| TransportError::Quic(e.to_string()))?;
     let cert_der = rustls::pki_types::CertificateDer::from(cert.cert);
-    let priv_key =
-        rustls::pki_types::PrivatePkcs8KeyDer::from(cert.key_pair.serialize_der());
+    let priv_key = rustls::pki_types::PrivatePkcs8KeyDer::from(cert.key_pair.serialize_der());
 
     quinn::ServerConfig::with_single_cert(vec![cert_der], priv_key.into())
         .map_err(|e| TransportError::Quic(e.to_string()))
@@ -149,8 +148,7 @@ impl EdgeTunnelServer {
         let cert = rcgen::generate_simple_self_signed(vec!["omniroute.internal".to_string()])
             .map_err(|e| TransportError::Quic(e.to_string()))?;
         let cert_der = rustls::pki_types::CertificateDer::from(cert.cert);
-        let priv_key =
-            rustls::pki_types::PrivatePkcs8KeyDer::from(cert.key_pair.serialize_der());
+        let priv_key = rustls::pki_types::PrivatePkcs8KeyDer::from(cert.key_pair.serialize_der());
 
         let mut rustls_cfg = rustls::ServerConfig::builder()
             .with_no_client_auth()
@@ -213,12 +211,9 @@ impl EdgeTunnelServer {
                 let _ = tcp.set_nodelay(true);
                 let srv_clone = srv.clone();
                 tokio::spawn(async move {
-                    if let Ok((_payload, _remote_pub, noise_stream)) = server_noise_handshake(
-                        tcp,
-                        &srv_clone.server_private_key,
-                        &srv_clone.psk,
-                    )
-                    .await
+                    if let Ok((_payload, _remote_pub, noise_stream)) =
+                        server_noise_handshake(tcp, &srv_clone.server_private_key, &srv_clone.psk)
+                            .await
                     {
                         let _ = srv_clone
                             .handle_tunnel_stream(Box::new(noise_stream), None)

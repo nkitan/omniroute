@@ -1,6 +1,6 @@
-use std::net::SocketAddr;
 use data_encoding::BASE64URL_NOPAD;
 use serde::{Deserialize, Serialize};
+use std::net::SocketAddr;
 
 use crate::error::TokenError;
 

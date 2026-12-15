@@ -1,18 +1,21 @@
 #![forbid(unsafe_code)]
 
-use std::net::{Ipv6Addr, SocketAddr};
-use std::path::PathBuf;
-use std::sync::Arc;
 use clap::{Parser, Subcommand};
 use omni_core::{ClientConfig, DashMapAuthenticator, PeerTransport};
 use omni_p2p::OmnicatEngine;
 use omni_proxy::ProxyEngine;
 use omni_tunnel::ClientTunnelAgent;
+use std::net::{Ipv6Addr, SocketAddr};
+use std::path::PathBuf;
+use std::sync::Arc;
 use tokio::net::{TcpListener, TcpStream};
 use tracing::info;
 
 #[derive(Debug, Parser)]
-#[command(name = "omniroute-client", about = "OmniRoute Userspace Static IP & Tailcat P2P Client")]
+#[command(
+    name = "omniroute-client",
+    about = "OmniRoute Userspace Static IP & Tailcat P2P Client"
+)]
 struct Cli {
     #[command(subcommand)]
     command: Commands,
@@ -79,10 +82,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 );
             }
 
-            let local_auth = Arc::new(DashMapAuthenticator::new(
-                [0x11; 32],
-                Ipv6Addr::LOCALHOST,
-            ));
+            let local_auth = Arc::new(DashMapAuthenticator::new([0x11; 32], Ipv6Addr::LOCALHOST));
             local_auth.register_tenant(
                 cfg.tenant_id.clone(),
                 &cfg.secret_token,
@@ -134,7 +134,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             } => {
                 let engine = OmnicatEngine::new(stun, relay);
                 if let Some(port) = listen_port {
-                    let listener = TcpListener::bind(SocketAddr::from(([127, 0, 0, 1], port))).await?;
+                    let listener =
+                        TcpListener::bind(SocketAddr::from(([127, 0, 0, 1], port))).await?;
                     while let Ok((mut local_tcp, _)) = listener.accept().await {
                         let eng = engine.clone();
                         let tok = token.clone();

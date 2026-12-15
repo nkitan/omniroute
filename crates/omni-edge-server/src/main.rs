@@ -1,7 +1,5 @@
 #![forbid(unsafe_code)]
 
-use std::path::PathBuf;
-use std::sync::Arc;
 use clap::Parser;
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
 use omni_core::{DashMapAuthenticator, EdgeConfig};
@@ -9,10 +7,15 @@ use omni_egress::StaticEgressDialer;
 use omni_p2p::{OmniRelayServer, spawn_stun_server};
 use omni_proxy::ProxyEngine;
 use omni_tunnel::{EdgeTunnelServer, generate_noise_keypair};
+use std::path::PathBuf;
+use std::sync::Arc;
 use tracing::{error, info};
 
 #[derive(Debug, Parser)]
-#[command(name = "omniroute-edge", about = "OmniRoute High-Throughput Static IP Edge Daemon")]
+#[command(
+    name = "omniroute-edge",
+    about = "OmniRoute High-Throughput Static IP Edge Daemon"
+)]
 struct Cli {
     #[arg(short, long, default_value = "edge.toml")]
     config: PathBuf,

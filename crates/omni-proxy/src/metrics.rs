@@ -1,6 +1,6 @@
+use dashmap::DashMap;
 use std::sync::atomic::{AtomicI64, AtomicU64, Ordering};
 use std::time::Instant;
-use dashmap::DashMap;
 
 #[derive(Debug, Default)]
 pub struct ProxyMetrics {

@@ -1,7 +1,5 @@
 #![forbid(unsafe_code)]
 
-use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
-use std::sync::Arc;
 use omni_core::{
     Authenticator, DashMapAuthenticator, EgressDialer, PeerTransport, PortForwardRule,
 };
@@ -9,6 +7,8 @@ use omni_egress::{StaticEgressDialer, allocate_deterministic_ipv6, is_ssrf_prohi
 use omni_p2p::{OmniRelayServer, OmnicatEngine, discover_reflexive_addr, spawn_stun_server};
 use omni_proxy::{ProxyEngine, build_tls_client_hello_with_sni};
 use omni_tunnel::{ClientTunnelAgent, EdgeTunnelServer, generate_noise_keypair};
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
+use std::sync::Arc;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream, UdpSocket};
 
@@ -26,7 +26,11 @@ async fn test_e2e_http_connect_ipv6_bind_and_sni_guard() {
         "supersecret123",
         Some(Ipv4Addr::LOCALHOST),
         Some(Ipv6Addr::LOCALHOST),
-        vec!["*.zerodha.com".to_string(), "127.0.0.1".to_string(), "::1".to_string()],
+        vec![
+            "*.zerodha.com".to_string(),
+            "127.0.0.1".to_string(),
+            "::1".to_string(),
+        ],
         false,
         100,
     );
@@ -120,7 +124,10 @@ async fn test_e2e_http_connect_ipv6_bind_and_sni_guard() {
 
         let mut buf = [0u8; 16];
         let n = client.read(&mut buf).await.unwrap_or(0);
-        assert_eq!(n, 0, "SNI guard must terminate connection on disallowed SNI");
+        assert_eq!(
+            n, 0,
+            "SNI guard must terminate connection on disallowed SNI"
+        );
     }
 
     assert!(!is_ssrf_prohibited_ip("1.1.1.1".parse().unwrap()));
@@ -169,14 +176,8 @@ async fn test_e2e_quic_tunnel_and_reverse_port_forward() {
         }
     });
 
-    let client_agent = ClientTunnelAgent::new(
-        quic_addr,
-        noise_addr,
-        "homelab",
-        "token999",
-        false,
-        None,
-    );
+    let client_agent =
+        ClientTunnelAgent::new(quic_addr, noise_addr, "homelab", "token999", false, None);
 
     let bound_remote_port = client_agent
         .register_reverse_port_forward(PortForwardRule {
@@ -207,7 +208,9 @@ async fn test_e2e_omnicat_p2p_and_relay_fallback() {
         .unwrap();
 
     let probe_udp = UdpSocket::bind("127.0.0.1:0").await.unwrap();
-    let reflexive = discover_reflexive_addr(&probe_udp, stun_addr).await.unwrap();
+    let reflexive = discover_reflexive_addr(&probe_udp, stun_addr)
+        .await
+        .unwrap();
     assert_eq!(reflexive.ip(), IpAddr::V4(Ipv4Addr::LOCALHOST));
 
     let listener_engine = OmnicatEngine::new(stun_addr, relay_addr).with_force_relay_only(true);

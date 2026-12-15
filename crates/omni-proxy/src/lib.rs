@@ -5,9 +5,9 @@ pub mod metrics;
 pub mod sni;
 pub mod socks5;
 
+use omni_core::{Authenticator, EgressDialer};
 use std::net::SocketAddr;
 use std::sync::Arc;
-use omni_core::{Authenticator, EgressDialer};
 use tokio::net::TcpListener;
 
 pub use http_connect::{handle_http_connect_client, inspect_and_splice, parse_host_port};
@@ -42,7 +42,8 @@ impl ProxyEngine {
             let metrics = self.metrics.clone();
             let rl = self.rate_limiter.clone();
             tokio::spawn(async move {
-                let _ = handle_http_connect_client(Box::new(stream), auth, dialer, metrics, rl).await;
+                let _ =
+                    handle_http_connect_client(Box::new(stream), auth, dialer, metrics, rl).await;
             });
         }
     }
@@ -61,7 +62,10 @@ impl ProxyEngine {
         }
     }
 
-    pub async fn bind_http_connect(&self, addr: SocketAddr) -> std::io::Result<(SocketAddr, tokio::task::JoinHandle<std::io::Result<()>>)> {
+    pub async fn bind_http_connect(
+        &self,
+        addr: SocketAddr,
+    ) -> std::io::Result<(SocketAddr, tokio::task::JoinHandle<std::io::Result<()>>)> {
         let listener = TcpListener::bind(addr).await?;
         let local_addr = listener.local_addr()?;
         let engine = self.clone();
@@ -69,7 +73,10 @@ impl ProxyEngine {
         Ok((local_addr, handle))
     }
 
-    pub async fn bind_socks5(&self, addr: SocketAddr) -> std::io::Result<(SocketAddr, tokio::task::JoinHandle<std::io::Result<()>>)> {
+    pub async fn bind_socks5(
+        &self,
+        addr: SocketAddr,
+    ) -> std::io::Result<(SocketAddr, tokio::task::JoinHandle<std::io::Result<()>>)> {
         let listener = TcpListener::bind(addr).await?;
         let local_addr = listener.local_addr()?;
         let engine = self.clone();
