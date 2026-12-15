@@ -51,8 +51,12 @@ impl AsyncWrite for QuicBiStream {
     }
 }
 
+fn crypto_provider() -> Arc<rustls::crypto::CryptoProvider> {
+    Arc::new(rustls::crypto::aws_lc_rs::default_provider())
+}
+
 pub fn build_quinn_server_config() -> Result<quinn::ServerConfig, TransportError> {
-    let _ = rustls::crypto::ring::default_provider().install_default();
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     let cert = rcgen::generate_simple_self_signed(vec!["omniroute.internal".to_string()])
         .map_err(|e| TransportError::Quic(e.to_string()))?;
     let cert_der = rustls::pki_types::CertificateDer::from(cert.cert);
@@ -63,8 +67,10 @@ pub fn build_quinn_server_config() -> Result<quinn::ServerConfig, TransportError
 }
 
 pub fn build_quinn_client_config() -> Result<quinn::ClientConfig, TransportError> {
-    let _ = rustls::crypto::ring::default_provider().install_default();
-    let mut crypto = rustls::ClientConfig::builder()
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+    let mut crypto = rustls::ClientConfig::builder_with_provider(crypto_provider())
+        .with_safe_default_protocol_versions()
+        .map_err(|e| TransportError::Quic(e.to_string()))?
         .dangerous()
         .with_custom_certificate_verifier(Arc::new(SkipServerVerification))
         .with_no_client_auth();
@@ -108,7 +114,7 @@ impl rustls::client::danger::ServerCertVerifier for SkipServerVerification {
     }
 
     fn supported_verify_schemes(&self) -> Vec<rustls::SignatureScheme> {
-        rustls::crypto::ring::default_provider()
+        rustls::crypto::aws_lc_rs::default_provider()
             .signature_verification_algorithms
             .supported_schemes()
     }
@@ -144,13 +150,15 @@ impl EdgeTunnelServer {
         &self,
         bind_addr: SocketAddr,
     ) -> Result<(SocketAddr, tokio::task::JoinHandle<()>), TransportError> {
-        let _ = rustls::crypto::ring::default_provider().install_default();
+        let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
         let cert = rcgen::generate_simple_self_signed(vec!["omniroute.internal".to_string()])
             .map_err(|e| TransportError::Quic(e.to_string()))?;
         let cert_der = rustls::pki_types::CertificateDer::from(cert.cert);
         let priv_key = rustls::pki_types::PrivatePkcs8KeyDer::from(cert.key_pair.serialize_der());
 
-        let mut rustls_cfg = rustls::ServerConfig::builder()
+        let mut rustls_cfg = rustls::ServerConfig::builder_with_provider(crypto_provider())
+            .with_safe_default_protocol_versions()
+            .map_err(|e| TransportError::Quic(e.to_string()))?
             .with_no_client_auth()
             .with_single_cert(vec![cert_der], priv_key.into())
             .map_err(|e| TransportError::Quic(e.to_string()))?;

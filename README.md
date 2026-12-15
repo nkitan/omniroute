@@ -75,6 +75,9 @@ This enables `net.ipv6.ip_nonlocal_bind=1`, routes the `/64` subnet to `lo` (Any
 
 ### 2. Build the Workspace
 
+Requires a C toolchain plus CMake and Clang (for `aws-lc-sys`, the rustls
+crypto backend), e.g. on Debian/Ubuntu: `apt install cmake clang build-essential`.
+
 ```bash
 cargo build --release --workspace
 ```
