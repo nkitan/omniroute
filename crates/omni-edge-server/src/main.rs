@@ -14,6 +14,7 @@ use tracing::{error, info};
 #[derive(Debug, Parser)]
 #[command(
     name = "omniroute-edge",
+    version,
     about = "OmniRoute High-Throughput Static IP Edge Daemon"
 )]
 struct Cli {

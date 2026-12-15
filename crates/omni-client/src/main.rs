@@ -14,6 +14,7 @@ use tracing::info;
 #[derive(Debug, Parser)]
 #[command(
     name = "omniroute-client",
+    version,
     about = "OmniRoute Userspace Static IP & Tailcat P2P Client"
 )]
 struct Cli {

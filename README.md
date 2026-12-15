@@ -8,6 +8,15 @@ It solves two core networking challenges on ultra-low-cost cloud VMs ($1–$3/mo
 
 ---
 
+## Features
+
+- **Static IP egress (ZeroIP mode)**: deterministic per-tenant/per-slot `/128` IPv6 binding via `IP_FREEBIND` + AnyIP `/64` loopback routing (plus static IPv4), exposed over HTTP CONNECT and SOCKS5.
+- **CGNAT reverse tunnel**: unprivileged `omniroute-client` daemon with multiplexed QUIC (`quinn`, TLS 1.3) or Noise (`Noise_IKpsk2_25519_ChaChaPoly_BLAKE2s`) TCP transport, including Rathole-style reverse port forwarding.
+- **Serverless P2P (Omnicat)**: `oc1_` CBOR-token peer connections with embedded STUN discovery, UDP hole punching, and DERP-style relay fallback (`omniroute-client cat listen` / `cat connect`).
+- **Zero-copy TLS SNI guard**: inspects the `ClientHello` in memory (no TLS termination) and enforces the tenant domain allowlist before forwarding.
+- **Hardened egress**: post-DNS SSRF blackhole filtering of private/loopback/link-local/CGNAT/ULA ranges, constant-time BLAKE3 keyed-hash authentication, and `#![forbid(unsafe_code)]` in every crate.
+- **Hot reload**: edge tenant config and allowlists reload via `SIGHUP`/file watch without dropping active streams.
+
 ## System Topology
 
 ```text
@@ -60,6 +69,24 @@ It solves two core networking challenges on ultra-low-cost cloud VMs ($1–$3/mo
 | **`omni-client`** | `crates/omni-client` | `omniroute-client` binary providing local proxy listeners, CGNAT port forwarding, and `cat listen` / `cat connect` P2P commands. |
 
 ---
+
+## Project Structure
+
+```text
+omniroute/
+├── Cargo.toml               # Workspace root (omniroute + 7 crates below) and shared deps
+├── crates/
+│   ├── omni-core/           # Traits, oc1_ token codec, BLAKE3 auth, TOML config schemas
+│   ├── omni-egress/         # /64 -> /128 IPv6 synthesis, IP_FREEBIND dialer, DNS + SSRF filter
+│   ├── omni-proxy/          # HTTP CONNECT / SOCKS5 servers, TLS SNI inspector, allowlist, metrics
+│   ├── omni-tunnel/         # QUIC (quinn) + Noise transports, CGNAT reverse forwarding
+│   ├── omni-p2p/            # STUN, hole punching, DERP-style relay (Omnicat)
+│   ├── omni-edge-server/    # `omniroute-edge` binary (edge VPS daemon, hot reload)
+│   └── omni-client/         # `omniroute-client` binary (daemon + cat listen/connect)
+├── deploy/                  # edge/client example TOMLs, setup-ipv6-anyip.sh, sysctl, container unit
+├── docs/ARCHITECTURE.md     # Design/architecture notes
+└── tests/integration_e2e.rs # End-to-end tests (CONNECT+IPv6+SNI, QUIC tunnel, Omnicat P2P)
+```
 
 ## Quick Start
 
