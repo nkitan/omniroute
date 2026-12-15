@@ -10,7 +10,6 @@ blake3.workspace = true
 bytes.workspace = true
 dashmap.workspace = true
 omni-core.workspace = true
-omni-proxy.workspace = true
 quinn.workspace = true
 rcgen.workspace = true
 rustls.workspace = true

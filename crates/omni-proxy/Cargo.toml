@@ -10,4 +10,3 @@ bytes.workspace = true
 dashmap.workspace = true
 omni-core.workspace = true
 tokio.workspace = true
-tracing.workspace = true
