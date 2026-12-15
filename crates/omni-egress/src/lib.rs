@@ -143,7 +143,7 @@ impl StaticEgressDialer {
             .map_err(|e| DialError::BindFailed(local_ip, e))?;
 
         let _ = socket.set_reuse_address(true);
-        let _ = socket.set_nodelay(true);
+        let _ = socket.set_tcp_nodelay(true);
         let keepalive = TcpKeepalive::new().with_time(Duration::from_secs(30));
         let _ = socket.set_tcp_keepalive(&keepalive);
 
